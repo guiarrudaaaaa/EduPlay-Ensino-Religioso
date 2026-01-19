@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Portais do Conhecimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1; --accent: #fbbf24; --success: #22c55e; --danger: #ef4444;
+            --bg: #030712; --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: var(--bg); color: white; min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif; display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* FUNDO ANIMADO */
+        .stars { position: fixed; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #030712 100%); }
+
+        /* HEADER / DASHBOARD */
+        .game-header {
+            padding: 20px 40px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.4); border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+        .rank-info { display: flex; flex-direction: column; }
+        .rank-name { font-family: 'Orbitron'; font-size: 1.2rem; color: var(--accent); }
+        .xp-container { width: 200px; height: 10px; background: #334155; border-radius: 5px; margin-top: 5px; overflow: hidden; }
+        .xp-bar { width: 0%; height: 100%; background: var(--primary); transition: 0.5s ease; }
+
+        /* ÁREA CENTRAL */
+        .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+
+        /* O CARD SAGRADO */
+        .card-sacred {
+            width: 260px; height: 360px; background: var(--card-bg);
+            border: 2px solid var(--primary); border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; cursor: default; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+        .card-sacred .emoji { font-size: 6rem; filter: drop-shadow(0 0 15px var(--primary)); }
+        .card-sacred .label { margin-top: 20px; font-size: 1.8rem; font-weight: bold; text-transform: uppercase; }
+        
+        /* PORTAIS (BOTÕES) */
+        .portals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 90%; max-width: 800px; }
+        .portal-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
+            padding: 25px; border-radius: 15px; cursor: pointer; transition: 0.3s;
+            text-align: center; position: relative; overflow: hidden;
+        }
+        .portal-btn:hover { background: rgba(99, 102, 241, 0.2); border-color: var(--primary); transform: translateY(-5px); }
+        .portal-btn b { display: block; font-size: 1.2rem; color: var(--accent); margin-bottom: 5px; }
+        .portal-btn span { font-size: 0.8rem; opacity: 0.7; }
+
+        /* MODAL */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal { background: #1e293b; padding: 40px; border-radius: 30px; text-align: center; max-width: 450px; border: 2px solid var(--accent); }
+        .btn-play { background: var(--accent); color: #000; border: none; padding: 15px 40px; border-radius: 10px; font-weight: bold; cursor: pointer; font-family: 'Orbitron'; margin-top: 20px; width: 100%; transition: 0.3s; }
+        .btn-play:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+        /* ANIMAÇÕES */
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-15px); } 75% { transform: translateX(15px); } }
+        .error-shake { animation: shake 0.4s ease; border-color: var(--danger) !important; }
+        .success-pop { transform: scale(0.5); opacity: 0; }
+
+        .mission-log { position: absolute; left: 40px; bottom: 40px; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 10px; border-left: 4px solid var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <header class="game-header">
+        <div class="rank-info">
+            <span class="rank-name" id="rank-text">NOVIÇO</span>
+            <div class="xp-container"><div class="xp-bar" id="xp-fill"></div></div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 0.8rem; opacity: 0.6;">PONTUAÇÃO</div>
+            <div id="score" style="font-size: 1.5rem; font-weight: bold; color: var(--accent);">0</div>
+        </div>
+    </header>
+
+    <main class="stage">
+        <div class="card-sacred" id="active-card">
+            <span class="emoji" id="symbol-emoji">❓</span>
+            <span class="label" id="symbol-name">...</span>
+        </div>
+
+        <div class="portals-grid">
+            <div class="portal-btn" onclick="handleChoice('Abraâmica')">
+                <b>ABRAÂMICA</b>
+                <span>Cristianismo • Judaísmo • Islã</span>
+            </div>
+            <div class="portal-btn" onclick="handleChoice('Oriental')">
+                <b>ORIENTAL</b>
+                <span>Budismo • Hinduísmo</span>
+            </div>
+            <div class="portal-btn" onclick="handleChoice('Afro-Brasileira')">
+                <b>AFRO-BRASILEIRA</b>
+                <span>Candomblé • Umbanda</span>
+            </div>
+            <div class="portal-btn" onclick="handleChoice('Mitologia')">
+                <b>MITOLOGIA</b>
+                <span>Grécia • Egito • Nórdica</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="mission-log">
+        <div style="font-size: 0.7rem; color: var(--accent);">MISSÃO ATIVA</div>
+        <div id="mission-text">Envie 5 símbolos para o portal correto</div>
+    </div>
+
+    <div id="modal-start" class="overlay" style="display: flex;">
+        <div class="modal">
+            <h1 style="font-family: 'Orbitron'; margin-bottom: 20px;">PORTAIS DO CONHECIMENTO</h1>
+            <p>Classifique as relíquias sagradas para subir de nível e se tornar um Guardião Lendário.</p>
+            <button class="btn-play" onclick="startGame()">INICIAR RITUAL</button>
+        </div>
+    </div>
+
+    <div id="modal-feed" class="overlay">
+        <div class="modal">
+            <h2 id="feed-status" style="font-family: 'Orbitron'; margin-bottom: 10px;"></h2>
+            <p id="feed-msg" style="margin-bottom: 20px;"></p>
+            <button class="btn-play" onclick="next()">PRÓXIMO</button>
+        </div>
+    </div>
+
+    <script>
+        const simbolos = [
+            { n: "Cruz", e: "✝️", c: "Abraâmica", d: "A cruz representa o Cristianismo e a mensagem de amor de Jesus." },
+            { n: "Estrela Davi", e: "✡️", c: "Abraâmica", d: "Símbolo milenar do Judaísmo e do povo de Israel." },
+            { n: "Om", e: "🕉️", c: "Oriental", d: "O som sagrado do Hinduísmo, o início de toda a criação." },
+            { n: "Lótus", e: "🪷", c: "Oriental", d: "No Budismo, a lótus simboliza a pureza que nasce da lama." },
+            { n: "Machado", e: "🪓", c: "Afro-Brasileira", d: "O Oxê é o machado duplo de Xangô, orixá da justiça." },
+            { n: "Atabaque", e: "🥁", c: "Afro-Brasileira", d: "O som que conecta os homens aos Orixás no Candomblé." },
+            { n: "Tridente", e: "🔱", c: "Mitologia", d: "O poder de Poseidon sobre os mares na Grécia Antiga." },
+            { n: "Ankh", e: "☥", c: "Mitologia", d: "A chave da vida para os antigos egípcios." }
+        ];
+
+        let xp = 0, score = 0, currentIdx = 0, deck = [];
+
+        function startGame() {
+            document.getElementById('modal-start').style.display = 'none';
+            deck = [...simbolos].sort(() => Math.random() - 0.5);
+            loadCard();
+        }
+
+        function loadCard() {
+            if(currentIdx >= deck.length) {
+                currentIdx = 0; // Reinicia o deck
+                deck = [...simbolos].sort(() => Math.random() - 0.5);
+            }
+            const item = deck[currentIdx];
+            document.getElementById('symbol-emoji').innerText = item.e;
+            document.getElementById('symbol-name').innerText = item.n;
+            document.getElementById('active-card').className = 'card-sacred';
+        }
+
+        function handleChoice(choice) {
+            const item = deck[currentIdx];
+            const card = document.getElementById('active-card');
+            
+            if(choice === item.c) {
+                score += 500;
+                xp += 25;
+                card.classList.add('success-pop');
+                showFeed(true, item.d);
+            } else {
+                card.classList.add('error-shake');
+                setTimeout(() => card.classList.remove('error-shake'), 400);
+                showFeed(false, `Esse símbolo pertence ao portal ${item.c}.`);
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('xp-fill').style.width = (xp % 100) + "%";
+            
+            // Lógica de Rank
+            let rank = "NOVIÇO";
+            if(xp >= 100) rank = "ADEPTUS";
+            if(xp >= 200) rank = "GUARDIÃO";
+            if(xp >= 300) rank = "LENDÁRIO";
+            document.getElementById('rank-text').innerText = rank;
+        }
+
+        function showFeed(win, msg) {
+            const f = document.getElementById('modal-feed');
+            document.getElementById('feed-status').innerText = win ? "CONEXÃO ESTABELECIDA" : "FALHA NA SINTONIA";
+            document.getElementById('feed-status').style.color = win ? "var(--success)" : "var(--danger)";
+            document.getElementById('feed-msg').innerText = msg;
+            f.style.display = 'flex';
+        }
+
+        function next() {
+            document.getElementById('modal-feed').style.display = 'none';
+            currentIdx++;
+            loadCard();
+        }
+    </script>
+</body>
+</html>

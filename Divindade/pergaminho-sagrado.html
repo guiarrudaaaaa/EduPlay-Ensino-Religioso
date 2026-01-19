@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Codex das Celebrações</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=MedievalSharp&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #2a1b0e;
+            --wood-light: #5c3a21;
+            --gold: #ffd700;
+            --gold-shadow: #b8860b;
+            --paper: #f0e6d2;
+            --wax-red: #8a0303;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+        body {
+            background-color: #050302;
+            background-image: radial-gradient(circle at center, #1a1008 0%, #000000 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'MedievalSharp', cursive;
+            overflow: hidden;
+        }
+
+        /* --- O GABINETE DE JOGO (MOLDURA) --- */
+        .game-frame {
+            width: 1000px;
+            height: 700px;
+            max-width: 95vw;
+            background: 
+                linear-gradient(to right, rgba(0,0,0,0.6), transparent, rgba(0,0,0,0.6)),
+                repeating-linear-gradient(45deg, #3d2614 0, #3d2614 10px, #2e1c0d 10px, #2e1c0d 20px);
+            border: 15px solid #1a0f05;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 
+                inset 0 0 100px #000, 
+                0 0 0 5px #5c3a21, 
+                0 30px 60px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+
+        /* CANTOS DOURADOS */
+        .corner {
+            position: absolute;
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-shadow) 100%);
+            border: 2px solid #fff;
+            box-shadow: 0 0 15px var(--gold-shadow);
+            z-index: 10;
+        }
+        .c-tl { top: -5px; left: -5px; border-radius: 5px 0 20px 0; border-left: none; border-top: none; }
+        .c-tr { top: -5px; right: -5px; border-radius: 0 5px 0 20px; border-right: none; border-top: none; }
+        .c-bl { bottom: -5px; left: -5px; border-radius: 0 20px 0 5px; border-left: none; border-bottom: none; }
+        .c-br { bottom: -5px; right: -5px; border-radius: 20px 0 5px 0; border-right: none; border-bottom: none; }
+
+        /* --- TOCHAS ANIMADAS --- */
+        .torch-container {
+            position: absolute;
+            top: 20%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+        }
+        .torch-left { left: -40px; }
+        .torch-right { right: -40px; }
+
+        .torch-stick {
+            width: 15px; height: 100px;
+            background: linear-gradient(90deg, #2a1b0e, #5c3a21, #2a1b0e);
+            border-radius: 0 0 5px 5px;
+            border: 1px solid #000;
+        }
+        .fire {
+            width: 40px; height: 60px;
+            background: radial-gradient(circle, #ffeb3b 0%, #ff9800 60%, transparent 80%);
+            filter: blur(5px);
+            border-radius: 50% 50% 20% 20%;
+            animation: burn 0.2s infinite alternate;
+            margin-bottom: -10px;
+            box-shadow: 0 -20px 30px #ff5722;
+        }
+        @keyframes burn {
+            0% { transform: scale(1) skewX(0deg); opacity: 0.9; }
+            100% { transform: scale(1.1) skewX(2deg); opacity: 1; }
+        }
+
+        /* --- UI SUPERIOR (PLACAR) --- */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+            border: 3px solid var(--gold-shadow);
+            border-radius: 10px;
+            padding: 10px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .game-title {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.8rem;
+            text-shadow: 0 2px 5px black;
+        }
+        .score-box {
+            color: white;
+            font-size: 1.2rem;
+            background: #222;
+            padding: 5px 15px;
+            border-radius: 5px;
+            border: 1px solid #444;
+        }
+
+        /* --- O PERGAMINHO (ÁREA DE JOGO) --- */
+        .scroll-wrapper {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ROLDANAS DE MADEIRA */
+        .roller {
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to bottom, #3d2614, #8b5a2b, #3d2614);
+            border-radius: 15px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.8);
+            z-index: 2;
+            position: relative;
+        }
+        /* Pinos das roldanas */
+        .roller::before, .roller::after {
+            content: ''; position: absolute; top: -5px; width: 40px; height: 40px;
+            background: radial-gradient(circle, #5c3a21, #1a0f05);
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+        .roller::before { left: -15px; }
+        .roller::after { right: -15px; }
+
+        /* PAPEL DO PERGAMINHO */
+        .parchment {
+            width: 90%;
+            background-color: var(--paper);
+            background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            box-shadow: 0 0 50px rgba(0,0,0,0.7);
+            padding: 40px;
+            margin: -15px 0; /* Entrar nas roldanas */
+            text-align: center;
+            color: #2c1e12;
+            position: relative;
+            z-index: 1;
+        }
+        /* Bordas laterais rasgadas (efeito visual) */
+        .parchment::before, .parchment::after {
+            content: ""; position: absolute; top: 0; bottom: 0; width: 10px;
+            background: linear-gradient(to right, rgba(0,0,0,0.2), transparent);
+        }
+        .parchment::before { left: 0; }
+        .parchment::after { right: 0; }
+
+        .riddle-text {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: bold;
+            border-bottom: 2px dashed #8b5a2b;
+            padding-bottom: 20px;
+        }
+
+        /* --- SELOS DE CERA (BOTÕES) --- */
+        .seals-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .seal-btn {
+            background: radial-gradient(circle at 30% 30%, #ff4d4d, var(--wax-red));
+            color: #f1f1f1;
+            border: none;
+            padding: 20px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-shadow: 0 1px 2px black;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; /* Forma orgânica */
+            box-shadow: 
+                0 5px 0 #4a0000,
+                0 10px 10px rgba(0,0,0,0.4),
+                inset 0 0 20px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+            position: relative;
+        }
+        /* Borda de cera irregular */
+        .seal-btn::after {
+            content: ''; position: absolute; inset: 5px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+        .seal-btn:hover { transform: translateY(-3px) scale(1.02); filter: brightness(1.1); }
+        .seal-btn:active { transform: translateY(4px); box-shadow: inset 0 0 10px black; }
+
+        /* --- BARRA DE PROGRESSO INFERIOR --- */
+        .progress-deck {
+            margin-top: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border: 1px solid #3d2614;
+        }
+        .gem-slot {
+            width: 30px; height: 30px;
+            background: #222;
+            border-radius: 50%;
+            border: 2px solid #555;
+            box-shadow: inset 0 0 5px black;
+            transition: 0.5s;
+        }
+        .gem-slot.filled {
+            background: radial-gradient(circle at 30% 30%, #fff, var(--gold));
+            border-color: #fff;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        /* --- MODAL CUSTOMIZADO (SEM ALERTAS DO NAVEGADOR) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-paper {
+            width: 500px;
+            background: var(--paper);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 50px var(--gold);
+            text-align: center;
+            border: 10px solid #3d2614;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .modal-btn {
+            background: var(--wood-dark);
+            color: var(--gold);
+            padding: 15px 40px;
+            border: 2px solid var(--gold);
+            font-family: 'Cinzel';
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 25px;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .modal-btn:hover { background: #000; }
+
+        .correct-text { color: #155724; font-weight: bold; }
+        .wrong-text { color: #721c24; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-frame">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div>
+        <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <div class="torch-container torch-left">
+            <div class="fire"></div><div class="torch-stick"></div>
+        </div>
+        <div class="torch-container torch-right">
+            <div class="fire"></div><div class="torch-stick"></div>
+        </div>
+
+        <div class="hud-top">
+            <div class="game-title">EduPlay | Codex</div>
+            <div class="score-box">Pontos: <span id="score">0</span></div>
+        </div>
+
+        <div class="scroll-wrapper">
+            <div class="roller"></div>
+            <div class="parchment">
+                <p class="riddle-text" id="question-text">
+                    "Decifrando pergaminhos antigos..."
+                </p>
+                
+                <div class="seals-container" id="options-area">
+                    </div>
+            </div>
+            <div class="roller"></div>
+        </div>
+
+        <div class="progress-deck" id="progress-bar">
+            </div>
+    </div>
+
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-paper">
+            <h2 id="modal-title" style="font-family: 'Cinzel'; font-size: 2rem; margin-bottom: 10px;"></h2>
+            <p id="modal-msg" style="font-size: 1.2rem; line-height: 1.5;"></p>
+            <button class="modal-btn" onclick="closeModal()">CONTINUAR</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DADOS DO JOGO ---
+        const quests = [
+            { id: 1, festa: "Páscoa", desc: "Celebra a ressurreição, a vitória da vida sobre a morte.", religiao: "Cristianismo" },
+            { id: 2, festa: "Pessach", desc: "A 'Passagem'. Lembra a libertação dos escravos no Egito.", religiao: "Judaísmo" },
+            { id: 3, festa: "Ramadã", desc: "Mês sagrado de jejum do nascer ao pôr do sol.", religiao: "Islamismo" },
+            { id: 4, festa: "Vesak", desc: "Celebra o nascimento e a iluminação de Buda.", religiao: "Budismo" },
+            { id: 5, festa: "Diwali", desc: "O Festival das Luzes. A vitória da luz sobre as trevas.", religiao: "Hinduísmo" },
+            { id: 6, festa: "Yom Kippur", desc: "O Dia do Perdão, o dia mais sagrado do ano judaico.", religiao: "Judaísmo" }
+        ];
+
+        let currentRound = 0;
+        let score = 0;
+        let deck = [];
+        const totalRounds = 6;
+
+        function initGame() {
+            // Embaralha as perguntas
+            deck = [...quests].sort(() => Math.random() - 0.5).slice(0, totalRounds);
+            score = 0;
+            currentRound = 0;
+            updateUI();
+            
+            // Cria os slots de progresso vazios
+            const bar = document.getElementById('progress-bar');
+            bar.innerHTML = '';
+            for(let i=0; i<totalRounds; i++) {
+                bar.innerHTML += '<div class="gem-slot"></div>';
+            }
+
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentRound >= totalRounds) {
+                showModal("Fim da Jornada", `Você completou o Codex com ${score} pontos!`, true);
+                return;
+            }
+
+            const item = deck[currentRound];
+            document.getElementById('question-text').innerText = `"${item.desc}"`;
+
+            // Gerar opções (1 correta + 3 erradas aleatórias)
+            let options = [item.festa];
+            while (options.length < 4) {
+                const random = quests[Math.floor(Math.random() * quests.length)].festa;
+                if (!options.includes(random)) options.push(random);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            // Renderizar botões
+            const area = document.getElementById('options-area');
+            area.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'seal-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt);
+                area.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            const correct = deck[currentRound].festa;
+            const religiao = deck[currentRound].religiao;
+            
+            if (selected === correct) {
+                score += 150;
+                showModal("Selo Confirmado!", `<span class="correct-text">Correto!</span><br>A ${correct} é uma celebração fundamental do ${religiao}.`);
+                document.getElementsByClassName('gem-slot')[currentRound].classList.add('filled');
+            } else {
+                showModal("Selo Quebrado...", `<span class="wrong-text">Incorreto.</span><br>O texto se referia à festa de ${correct}.`);
+            }
+        }
+
+        // --- SISTEMA DE MODAL (Substitui o Alert) ---
+        function showModal(title, msg, isEnd = false) {
+            const m = document.getElementById('custom-modal');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerHTML = msg;
+            
+            const btn = document.querySelector('.modal-btn');
+            if(isEnd) {
+                btn.innerText = "REINICIAR JOGO";
+                btn.onclick = () => location.reload();
+            } else {
+                btn.innerText = "PRÓXIMO FRAGMENTO";
+                btn.onclick = closeModal;
+            }
+            
+            m.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').style.display = 'none';
+            currentRound++;
+            updateUI();
+            loadLevel();
+        }
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+        }
+
+        // Iniciar
+        initGame();
+
+    </script>
+</body>
+</html>

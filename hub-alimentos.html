@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Missões de Alimentos</title>
+    <style>
+        /* CSS INTEGRADO PARA MANTER O PADRÃO VISUAL */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        body { background: #f0f7ff; color: #4f46e5; min-height: 100vh; display: flex; justify-content: center; }
+
+        .main-container { width: 100%; max-width: 900px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+
+        /* CABEÇALHO */
+        .hero-section { text-align: center; margin-bottom: 30px; position: relative; width: 100%; }
+        .btn-voltar { 
+            position: absolute; left: 0; top: 10px; text-decoration: none; 
+            background: white; padding: 10px 20px; border-radius: 50px; 
+            font-weight: bold; color: #4f46e5; border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 0 #e2e8f0; transition: 0.2s;
+        }
+        .btn-voltar:active { transform: translateY(3px); box-shadow: none; }
+        .main-logo { font-size: 3rem; text-shadow: 3px 3px 0 white; color: #4f46e5; margin-bottom: 5px; }
+        .main-subtitle { font-weight: bold; color: #6366f1; font-size: 1.2rem; }
+
+        /* GRADE DE MISSÕES (3 JOGOS) */
+        .mission-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 25px; 
+            width: 100%;
+            margin-top: 20px;
+        }
+        .mission-card { 
+            background: white; border-radius: 35px; padding: 40px 20px; text-decoration: none;
+            color: inherit; text-align: center; border: 3px solid #eef2ff;
+            box-shadow: 0 10px 0 #e2e8f0; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .mission-card:hover { transform: translateY(-8px); border-color: #6366f1; box-shadow: 0 15px 0 #dee4ff; }
+        .mission-card:active { transform: translateY(8px); box-shadow: none; }
+        
+        .mission-number { background: #f0f4ff; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 15px; color: #6366f1; }
+        .mission-emoji { font-size: 4rem; margin-bottom: 15px; }
+        .mission-name { font-weight: bold; color: #4f46e5; font-size: 1.3rem; line-height: 1.2; }
+
+        /* RODAPÉ */
+        .dev-footer { margin-top: auto; padding-top: 60px; width: 100%; display: flex; justify-content: center; }
+        .dev-pill { 
+            background: white; padding: 12px 35px; border-radius: 100px; 
+            display: flex; align-items: center; gap: 15px; border: 2px solid #eef2ff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .dev-name { font-weight: bold; color: #4f46e5; font-size: 1rem; }
+
+        @media (max-width: 700px) {
+            .mission-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header class="hero-section">
+            <a href="index.html" class="btn-voltar">⬅ Voltar</a>
+            <h1 class="main-logo">Alimentos</h1>
+            <p class="main-subtitle">Escolha sua missão sagrada!</p>
+        </header>
+
+        <div class="mission-grid">
+            <a href="Alimentos sagrados/jogo-gratidao.html" class="mission-card">
+                <span class="mission-number">MISSÃO 01</span>
+                <span class="mission-emoji">🍎</span>
+                <span class="mission-name">Banquete da Gratidão</span>
+            </a>
+
+            <a href="Alimentos sagrados/jogo-partilha.html" class="mission-card">
+                <span class="mission-number">MISSÃO 02</span>
+                <span class="mission-emoji">🍞</span>
+                <span class="mission-name">A Hora de Partilhar</span>
+            </a>
+
+            <a href="Alimentos sagrados/frutos-da-terra.html" class="mission-card">
+                <span class="mission-number">MISSÃO 03</span>
+                <span class="mission-emoji">🌾</span>
+                <span class="mission-name">Frutos da Terra</span>
+            </a>
+        </div>
+
+        <footer class="dev-footer">
+            <div class="dev-pill">
+                <span class="dev-name">Guilherme Arruda De Souza</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

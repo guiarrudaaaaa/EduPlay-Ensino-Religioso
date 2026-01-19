@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Banquete da Gratidão Master</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        body { background: #fff9f0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; transition: background-color 0.2s; }
+
+        /* HUD */
+        .hud { width: 100%; max-width: 900px; padding: 15px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .status-pill { background: white; padding: 8px 18px; border-radius: 50px; border: 2px solid #eef2ff; box-shadow: 0 4px 0 #e2e8f0; font-weight: bold; color: #4f46e5; display: flex; align-items: center; gap: 8px; }
+
+        /* ÁREA DO JOGO */
+        .game-area { width: 95%; max-width: 900px; height: 350px; background: white; border: 4px dashed #e0caaa; border-radius: 40px; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; transition: transform 0.1s; }
+        .prato-central { font-size: 6.5rem; margin-bottom: 10px; z-index: 1; transition: 0.2s; user-select: none; }
+
+        /* ITENS */
+        .item { position: absolute; font-size: 3.2rem; cursor: pointer; z-index: 5; user-select: none; transition: filter 0.2s; }
+        .perigo { filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.4)); }
+
+        /* EFEITOS DE DANO */
+        .flash-erro { background-color: #ff000022 !important; }
+        .shake { animation: shakeAnim 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shakeAnim {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* FRASE */
+        .area-frase { width: 95%; max-width: 850px; min-height: 110px; background: white; border: 3px solid #ffd180; border-radius: 30px; margin-top: 20px; padding: 20px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 10px 25px rgba(255, 152, 0, 0.1); }
+        .palavra { font-size: 1.2rem; font-weight: bold; color: #ff9800; animation: pop 0.3s ease-out; }
+
+        /* OVERLAYS */
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+        .card-modal { background: white; border-radius: 40px; padding: 35px; width: 100%; max-width: 550px; text-align: center; border: 6px solid #4f46e5; box-shadow: 0 20px 0 #312e81; animation: slideUp 0.4s ease-out; }
+        
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        .btn-main { background: #4f46e5; color: white; border: none; padding: 15px 45px; border-radius: 50px; font-size: 1.4rem; cursor: pointer; margin-top: 20px; font-weight: bold; box-shadow: 0 6px 0 #312e81; transition: 0.2s; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+
+        .mural { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .mural-item { background: #fffde7; padding: 10px; border-radius: 12px; font-size: 0.95rem; border-left: 5px solid #ffca28; text-align: left; font-weight: bold; color: #5d4037; }
+
+        footer { margin-top: auto; padding: 15px; opacity: 0.5; font-size: 0.85rem; }
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="modal-inicio" class="overlay">
+        <div class="card-modal">
+            <h1 style="color: #4f46e5; font-size: 2.2rem; margin-bottom: 10px;">🍎 Banquete da Gratidão</h1>
+            <div style="text-align: left; margin: 15px 0; color: #444; font-size: 1rem; line-height: 1.4;">
+                <p>🌟 <b>Como Jogar:</b> Clique nas frutas para colher palavras e montar a frase sagrada.</p><br>
+                <p>🚫 <b>Regra:</b> Evite os obstáculos (☁️, ⚡, 🪨). Eles removem sua última palavra!</p><br>
+                <p>☀️ <b>Intuito:</b> Aprender que a gratidão é um exercício diário que nos une.</p>
+            </div>
+            <button class="btn-main" onclick="fecharModal('modal-inicio'); iniciarJogo();">ENTRAR NA MISSÃO</button>
+        </div>
+    </div>
+
+    <div id="modal-transicao" class="overlay" style="display: none;">
+        <div class="card-modal" style="border-color: #4caf50; box-shadow: 0 20px 0 #2e7d32;">
+            <span style="font-size: 4rem;">🌟</span>
+            <h2 style="color: #2e7d32; margin: 10px 0;">Frase Completa!</h2>
+            <p>Sua gratidão está aumentando! Vamos continuar?</p>
+            <button class="btn-main" style="background: #4caf50; box-shadow: 0 6px 0 #1b5e20;" onclick="proximoNivel()">AVANÇAR AGORA</button>
+        </div>
+    </div>
+
+    <div id="modal-final" class="overlay" style="display: none;">
+        <div class="card-modal" style="border-color: #ffca28; box-shadow: 0 20px 0 #f57c00;">
+            <span style="font-size: 6rem; display: block; animation: pop 0.8s ease-out;">🏆</span>
+            <h2 style="color: #f57c00; font-size: 2rem;">Mestre da Gratidão!</h2>
+            <div id="mural-lista" class="mural"></div>
+            <button class="btn-main" style="background: #ffca28; box-shadow: 0 6px 0 #f57c00;" onclick="location.href='index.html'">FINALIZAR MISSÃO</button>
+        </div>
+    </div>
+
+    <header class="hud">
+        <a href="hub-alimentos.html" style="text-decoration:none; font-weight:bold; color:#4f46e5;">⬅ Sair</a>
+        <div class="status-pill" id="txt-nivel">Nível 1</div>
+        <div class="status-pill" id="txt-tempo">⏳ 50s</div>
+        <div class="status-pill" id="txt-progresso">🍎 0/0</div>
+    </header>
+
+    <main class="game-area" id="palco">
+        <div class="prato-central" id="prato">🍽️</div>
+    </main>
+
+    <div class="area-frase" id="caixa-frase"></div>
+
+    <footer>Desenvolvedor: <b>Guilherme Arruda De Souza</b></footer>
+
+    <script>
+        const configNiveis = [
+            { nome: "Gratidão", tempo: 50, frase: ["A", "gratidão", "é", "a", "memória", "do", "nosso", "coração."] },
+            { nome: "Partilha", tempo: 40, frase: ["Dividir", "o", "que", "temos", "faz", "a", "alegria", "crescer."] },
+            { nome: "União", tempo: 30, frase: ["Ser", "grato", "é", "o", "segredo", "da", "felicidade."] }
+        ];
+
+        let nivel = 0, indicePalavra = 0, tempo = 0, jogoRodando = false;
+        let historico = [], spawnInterval, timerInterval;
+
+        function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+
+        function iniciarJogo() {
+            jogoRodando = true;
+            tempo = configNiveis[nivel].tempo;
+            indicePalavra = 0;
+            document.getElementById('caixa-frase').innerHTML = "";
+            spawnInterval = setInterval(spawnItem, 850);
+            timerInterval = setInterval(contagem, 1000);
+            atualizarInterface();
+        }
+
+        function contagem() {
+            if(!jogoRodando) return;
+            tempo--;
+            document.getElementById('txt-tempo').innerText = `⏳ ${tempo}s`;
+            if(tempo <= 0) location.reload();
+        }
+
+        function spawnItem() {
+            if(!jogoRodando) return;
+            const item = document.createElement('div');
+            const ehPerigo = Math.random() < 0.28;
+            item.className = ehPerigo ? 'item perigo' : 'item';
+            item.innerHTML = ehPerigo ? ['☁️','⚡','🪨'][Math.floor(Math.random()*3)] : ['🍎','🍇','🍌','🍓'][Math.floor(Math.random()*4)];
+            item.style.left = Math.random() * 85 + 5 + "%";
+            item.style.top = "-70px";
+            document.getElementById('palco').appendChild(item);
+
+            let posY = -70;
+            const speed = 2.5 + (nivel * 0.8);
+            const anim = setInterval(() => {
+                posY += speed;
+                item.style.top = posY + "px";
+                if(posY > 350) { clearInterval(anim); item.remove(); }
+            }, 20);
+
+            item.onclick = () => {
+                if(ehPerigo) {
+                    efeitoErro();
+                    if(indicePalavra > 0) {
+                        indicePalavra--;
+                        document.getElementById('caixa-frase').removeChild(document.getElementById('caixa-frase').lastChild);
+                    }
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'palavra';
+                    span.innerText = configNiveis[nivel].frase[indicePalavra];
+                    document.getElementById('caixa-frase').appendChild(span);
+                    indicePalavra++;
+                    if(indicePalavra === configNiveis[nivel].frase.length) completarNivel();
+                }
+                item.remove();
+                clearInterval(anim);
+                atualizarInterface();
+            };
+        }
+
+        function efeitoErro() {
+            const palco = document.getElementById('palco');
+            const body = document.getElementById('main-body');
+            
+            // Treme o palco
+            palco.classList.add('shake');
+            // Pisca o fundo em vermelho
+            body.classList.add('flash-erro');
+            
+            setTimeout(() => {
+                palco.classList.remove('shake');
+                body.classList.remove('flash-erro');
+            }, 300);
+        }
+
+        function atualizarInterface() {
+            document.getElementById('txt-progresso').innerText = `🍎 ${indicePalavra}/${configNiveis[nivel].frase.length}`;
+            document.getElementById('txt-nivel').innerText = `Nível ${nivel + 1}`;
+        }
+
+        function completarNivel() {
+            jogoRodando = false;
+            clearInterval(spawnInterval);
+            clearInterval(timerInterval);
+            historico.push(configNiveis[nivel].frase.join(" "));
+            if(nivel < 2) abrirModal('modal-transicao');
+            else {
+                abrirModal('modal-final');
+                document.getElementById('mural-lista').innerHTML = historico.map(f => `<div class="mural-item">"${f}"</div>`).join("");
+            }
+        }
+
+        function proximoNivel() {
+            nivel++;
+            fecharModal('modal-transicao');
+            iniciarJogo();
+        }
+    </script>
+</body>
+</html>

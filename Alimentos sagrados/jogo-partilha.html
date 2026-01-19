@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Xadrez da Partilha Evolutivo</title>
+    <style>
+        :root { --pomba: #3b82f6; --ego: #ef4444; --sucesso: #10b981; --fundo: #fdf2f8; --rosa: #db2777; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        
+        body { 
+            background: linear-gradient(-45deg, #fdf2f8, #fce7f3, #fdf2f8, #fff1f2);
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; 
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .hud { width: 100%; max-width: 600px; padding: 15px; display: flex; justify-content: space-between; gap: 10px; z-index: 10; }
+        .status-pill { 
+            background: white; padding: 10px 20px; border-radius: 50px; border: 3px solid var(--rosa); 
+            font-weight: bold; color: var(--rosa); box-shadow: 0 5px 0 #9d174d; flex: 1; text-align: center;
+        }
+
+        .tabuleiro-container { 
+            background: var(--rosa); padding: 15px; border-radius: 35px; 
+            box-shadow: 0 15px 40px rgba(219, 39, 119, 0.4); border: 8px solid #9d174d;
+            transition: transform 0.1s;
+        }
+        .tabuleiro { display: grid; grid-template-columns: repeat(5, 70px); grid-template-rows: repeat(5, 70px); gap: 6px; }
+        
+        .casa { 
+            width: 70px; height: 70px; background: #fff; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 2.5rem; cursor: pointer; transition: 0.2s; position: relative;
+        }
+        .casa.escura { background: #fff1f2; }
+        .casa.pode-ir { background: #eff6ff !important; border: 3px solid #60a5fa; }
+        .casa.pode-ir::after { content: '•'; color: #60a5fa; font-size: 2rem; opacity: 0.4; }
+        .casa.nao-pode { opacity: 0.5; filter: grayscale(0.8); cursor: not-allowed; }
+        .casa.alvo { background: #fef08a !important; border: 3px solid #eab308; animation: pulse 0.8s infinite; }
+        .casa.objetivo-final { background: #f0fdf4 !important; border: 3px dashed #22c55e; }
+
+        .area-frase { 
+            margin-top: 20px; width: 95%; max-width: 600px; min-height: 80px; 
+            background: white; border: 4px solid var(--rosa); border-radius: 25px; 
+            padding: 15px; display: flex; justify-content: center; align-items: center; 
+            flex-wrap: wrap; gap: 10px; box-shadow: 0 8px 0 #f9a8d4;
+        }
+        .palavra { font-size: 1.2rem; font-weight: bold; color: var(--rosa); animation: pop 0.3s ease-out; }
+
+        /* MODAIS REFINADOS */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        
+        .card-modal { 
+            background: white; border-radius: 40px; width: 100%; max-width: 500px; 
+            text-align: center; border: 10px solid var(--rosa); box-shadow: 0 20px 0 #9d174d;
+            overflow: hidden; animation: cardIn 0.5s ease-out;
+        }
+
+        .card-header { background: var(--rosa); color: white; padding: 20px; margin-bottom: 20px; }
+        .card-body { padding: 0 30px 30px 30px; }
+
+        .instrucao-item { display: flex; align-items: center; text-align: left; margin-bottom: 15px; background: #fff5f7; padding: 10px; border-radius: 15px; border: 1px solid #fbcfe8; }
+        .instrucao-icon { font-size: 2rem; margin-right: 15px; min-width: 50px; text-align: center; }
+        .instrucao-text { font-size: 0.95rem; color: #444; line-height: 1.3; }
+        .instrucao-text b { color: var(--rosa); }
+
+        .btn-main { 
+            background: var(--rosa); color: white; border: none; padding: 18px 50px; 
+            border-radius: 50px; font-size: 1.4rem; cursor: pointer; font-weight: bold; 
+            box-shadow: 0 8px 0 #9d174d; margin-top: 10px; transition: 0.2s;
+        }
+        .btn-main:active { transform: translateY(4px); box-shadow: 0 4px 0 #9d174d; }
+
+        @keyframes cardIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .shake { animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    </style>
+</head>
+<body>
+
+    <div id="modal-geral" class="overlay">
+        <div class="card-modal" id="conteudo-modal">
+            <div class="card-header">
+                <h1 style="font-size: 1.8rem;">🕊️ MISSÃO PARTILHA</h1>
+            </div>
+            <div class="card-body">
+                <p style="margin-bottom: 20px; color: #666; font-weight: bold;">Ajude a Pomba da Paz a semear o bem!</p>
+                
+                <div class="instrucao-item">
+                    <div class="instrucao-icon">🕊️</div>
+                    <div class="instrucao-text">Você é a <b>Pomba</b>. Mova-se pelas casas azuis para voar pelo tabuleiro.</div>
+                </div>
+
+                <div class="instrucao-item">
+                    <div class="instrucao-icon">👹</div>
+                    <div class="instrucao-text">Toque nos <b>Egoísmos</b> para transformá-los em luz. Cuidado: eles se mexem!</div>
+                </div>
+
+                <div class="instrucao-item">
+                    <div class="instrucao-icon">✨</div>
+                    <div class="instrucao-text">Chegue no <b>Brilho Mágico</b> para colher palavras e montar sua frase.</div>
+                </div>
+
+                <button class="btn-main" onclick="fecharModal(); iniciarJogo();">ESTOU PRONTO!</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="hud">
+        <div class="status-pill" id="txt-nivel">Missão 1</div>
+        <div class="status-pill" id="txt-monstros">👹 Egoísmos: 0</div>
+    </header>
+
+    <div class="tabuleiro-container" id="tab-shake">
+        <div class="tabuleiro" id="tabuleiro"></div>
+    </div>
+
+    <div class="area-frase" id="caixa-frase"></div>
+
+    <script>
+        const configNiveis = [
+            { f: ["Dividir", "é", "amar."], monstros: [[1,1], [1,3]], licao: "A partilha é o primeiro passo para um coração cheio de amor." },
+            { f: ["A", "união", "traz", "paz."], monstros: [[0,0], [1,4], [2,2]], licao: "Quando trabalhamos juntos, o mundo se torna um lugar mais calmo." },
+            { f: ["Partilhar", "faz", "bem."], monstros: [[0,2], [1,0], [1,4], [2,1]], licao: "O bem que fazemos ao outro sempre volta para nós como alegria." }
+        ];
+
+        let nivel = 0, indicePalavra = 0, jogoRodando = false;
+        let posPaz = { r: 4, c: 2 }, inimigos = [];
+        let historico = [];
+
+        function fecharModal() { document.getElementById('modal-geral').style.display = 'none'; }
+        
+        function abrirModal(html, comHeader = false) { 
+            const modal = document.getElementById('conteudo-modal');
+            if(comHeader) {
+                modal.innerHTML = html;
+            } else {
+                modal.innerHTML = `<div class="card-body" style="padding-top:40px">${html}</div>`;
+            }
+            document.getElementById('modal-geral').style.display = 'flex'; 
+        }
+
+        function iniciarJogo() {
+            jogoRodando = true;
+            posPaz = { r: 4, c: 2 };
+            inimigos = JSON.parse(JSON.stringify(configNiveis[nivel].monstros));
+            document.getElementById('txt-nivel').innerText = `Missão ${nivel + 1}`;
+            document.getElementById('txt-monstros').innerText = `👹 Egoísmos: ${inimigos.length}`;
+            desenhar();
+        }
+
+        function desenhar() {
+            const tab = document.getElementById('tabuleiro');
+            tab.innerHTML = '';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    const casa = document.createElement('div');
+                    casa.className = `casa ${(r + c) % 2 == 0 ? '' : 'escura'}`;
+                    const temMonstro = inimigos.some(i => i[0] === r && i[1] === c);
+                    const adjacente = (Math.abs(r-posPaz.r) <= 1 && Math.abs(c-posPaz.c) <= 1 && !(r==posPaz.r && c==posPaz.c));
+
+                    if (r === posPaz.r && c === posPaz.c) {
+                        casa.innerText = '🕊️';
+                        casa.style.background = "#dbeafe";
+                    } else if (temMonstro) {
+                        casa.innerText = '👹';
+                        if (adjacente) casa.classList.add('alvo');
+                    } else if (r === 0 && c === 2) {
+                        casa.innerText = '✨';
+                        casa.classList.add('objetivo-final');
+                    }
+
+                    if (adjacente) {
+                        if (!temMonstro) casa.classList.add('pode-ir');
+                    } else if (r !== posPaz.r || c !== posPaz.c) {
+                        casa.classList.add('nao-pode');
+                    }
+
+                    casa.onclick = () => clicarCasa(r, c);
+                    tab.appendChild(casa);
+                }
+            }
+        }
+
+        function clicarCasa(r, c) {
+            if (!jogoRodando) return;
+            if (Math.abs(r - posPaz.r) > 1 || Math.abs(c - posPaz.c) > 1) return;
+
+            const idx = inimigos.findIndex(i => i[0] === r && i[1] === c);
+            if (idx !== -1) {
+                inimigos.splice(idx, 1);
+                setTimeout(() => {
+                    if (jogoRodando) {
+                        let nr = Math.floor(Math.random() * 2);
+                        let nc = Math.floor(Math.random() * 5);
+                        if (!(nr === 0 && nc === 2)) {
+                            inimigos.push([nr, nc]);
+                            desenhar();
+                        }
+                    }
+                }, 2000);
+            }
+
+            posPaz = { r, c };
+            if (r === 0 && c === 2) ganharPalavra();
+
+            inimigos = inimigos.map(m => {
+                if (Math.random() < 0.3) {
+                    let nr = m[0] + (m[0] < posPaz.r ? 1 : (m[0] > posPaz.r ? -1 : 0));
+                    let nc = m[1] + (m[1] < posPaz.c ? 1 : (m[1] > posPaz.c ? -1 : 0));
+                    if (!(nr === 0 && nc === 2)) return [nr, nc];
+                }
+                return m;
+            });
+
+            if (inimigos.some(i => i[0] === posPaz.r && i[1] === posPaz.c)) {
+                document.getElementById('tab-shake').classList.add('shake');
+                setTimeout(() => document.getElementById('tab-shake').classList.remove('shake'), 300);
+                posPaz = { r: 4, c: 2 };
+            }
+            desenhar();
+        }
+
+        function ganharPalavra() {
+            const fraseArr = configNiveis[nivel].f;
+            if (indicePalavra < fraseArr.length) {
+                const span = document.createElement('span');
+                span.className = 'palavra';
+                span.innerText = fraseArr[indicePalavra];
+                document.getElementById('caixa-frase').appendChild(span);
+                indicePalavra++;
+                posPaz = { r: 4, c: 2 };
+                
+                if (indicePalavra === fraseArr.length) {
+                    jogoRodando = false;
+                    setTimeout(mostrarCardNivel, 600);
+                }
+            }
+        }
+
+        function mostrarCardNivel() {
+            const nivelAtual = configNiveis[nivel];
+            historico.push({ frase: nivelAtual.f.join(" "), licao: nivelAtual.licao });
+
+            let botaoTxt = nivel < configNiveis.length - 1 ? "PRÓXIMA LIÇÃO" : "VER RESULTADO FINAL";
+            let acao = nivel < configNiveis.length - 1 ? "proximo()" : "mostrarFinal()";
+
+            abrirModal(`
+                <span style="font-size:4rem">🌟</span>
+                <h2 style="color:#db2777; margin:10px 0">Lição Colhida!</h2>
+                <div style="background:#fff5f7; padding:20px; border-radius:20px; border:2px solid #fbcfe8; margin:15px 0">
+                    <p style="font-size:1.4rem; font-weight:bold; color:#9d174d; margin-bottom:10px">"${nivelAtual.f.join(" ")}"</p>
+                    <p style="font-size:1rem; color:#444; line-height:1.4">${nivelAtual.licao}</p>
+                </div>
+                <button class="btn-main" onclick="${acao}">${botaoTxt}</button>
+            `);
+        }
+
+        function proximo() {
+            nivel++;
+            indicePalavra = 0;
+            document.getElementById('caixa-frase').innerHTML = '';
+            fecharModal();
+            iniciarJogo();
+        }
+
+        function mostrarFinal() {
+            let html = `<span style="font-size:4.5rem">🏆</span><h2 style="color:#10b981; margin:15px 0">Grande Mestre!</h2>`;
+            html += `<p style="margin-bottom:15px; color:#666">Veja todas as virtudes que você aprendeu:</p>`;
+            html += `<div style="text-align:left; max-height:250px; overflow-y:auto; padding:10px; background:#f0fdf4; border-radius:20px">`;
+            historico.forEach((h, i) => {
+                html += `<div style="margin-bottom:15px; border-bottom:1px solid #dcfce7; padding-bottom:10px">
+                            <b style="color:#15803d; display:block">Lição ${i+1}: "${h.frase}"</b>
+                            <span style="font-size:0.85rem; color:#444">${h.licao}</span>
+                         </div>`;
+            });
+            html += `</div><button class="btn-main" style="background:#10b981; box-shadow:0 8px 0 #065f46" onclick="location.href='hub-alimentos.html'">FINALIZAR JORNADA</button>`;
+            abrirModal(html);
+        }
+    </script>
+</body>
+</html>

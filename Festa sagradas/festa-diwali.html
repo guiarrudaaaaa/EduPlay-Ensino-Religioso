@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diwali: A Chama Eterna</title>
+    <style>
+        :root { --fundo: #020617; --parede: #1e293b; --ouro: #fbbf24; --rosa: #f43f5e; --verde: #10b981; --azul: #38bdf8; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        
+        body { 
+            background: var(--fundo); height: 100vh; display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; color: white; gap: 20px; flex-direction: row; padding: 20px;
+        }
+
+        /* PAINEL PEDAGÓGICO LATERAL - CORRIGIDO */
+        #painel-pedagogico {
+            width: 320px; max-height: 85vh; background: rgba(255,255,255,0.05); 
+            border: 3px solid var(--parede); border-radius: 20px; padding: 20px;
+            display: flex; flex-direction: column;
+        }
+
+        #lista-conhecimento {
+            overflow-y: auto; flex-grow: 1; padding-right: 10px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        /* Scrollbar customizada para não ficar feio */
+        #lista-conhecimento::-webkit-scrollbar { width: 6px; }
+        #lista-conhecimento::-webkit-scrollbar-thumb { background: var(--parede); border-radius: 10px; }
+
+        .info-card {
+            background: rgba(56, 189, 248, 0.1); border-left: 5px solid var(--azul);
+            padding: 12px; border-radius: 8px; animation: slideIn 0.5s ease-out;
+            font-size: 0.85rem;
+        }
+
+        /* QUEST SYSTEM */
+        #quest-box {
+            background: rgba(16, 185, 129, 0.1); border: 2px dashed var(--verde);
+            padding: 10px; border-radius: 12px; margin-bottom: 15px; font-size: 0.9rem;
+        }
+
+        /* AREA DO JOGO */
+        .game-wrapper { display: flex; flex-direction: column; align-items: center; }
+        #game-board { position: relative; border: 5px solid var(--parede); border-radius: 15px; background: var(--parede); }
+        .grid { display: grid; gap: 2px; }
+        .cell { width: 40px; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+        .wall { background: #0f172a; }
+        .floor { background: #334155; }
+
+        /* ENTIDADES */
+        #player, #enemy { position: absolute; font-size: 2rem; z-index: 10; transition: all 0.15s linear; }
+        #player { z-index: 11; filter: drop-shadow(0 0 12px var(--ouro)); }
+        .vela { font-size: 1.2rem; animation: flutuar 0.8s infinite alternate; }
+        @keyframes flutuar { from { transform: scale(0.8); opacity: 0.7; } to { transform: scale(1.2); opacity: 1; } }
+
+        /* MODAIS */
+        .overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.98); display: flex; align-items: center; justify-content: center; z-index: 1000; display: none; }
+        .card { background: white; color: #1e293b; padding: 30px; border-radius: 35px; text-align: center; max-width: 450px; border: 8px solid var(--ouro); }
+        .btn { background: var(--rosa); color: white; border: none; padding: 15px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; box-shadow: 0 6px 0 #9f1239; }
+        
+        /* LISTA DE REVISÃO FINAL */
+        #revisao-final { text-align: left; max-height: 200px; overflow-y: auto; margin: 15px 0; padding: 10px; background: #f8fafc; border-radius: 15px; }
+
+        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="modal-start" class="overlay" style="display:flex">
+        <div class="card">
+            <h1>🪔</h1>
+            <h2 style="color:var(--rosa)">Diwali: O Dharma</h2>
+            <p style="margin:20px 0;">Fuja da <b>Sombra</b> 👹 e colete as luzes da sabedoria. <br><br><b>Sua primeira missão:</b> Encontre a Luz da Paz!</p>
+            <button class="btn" onclick="iniciar()">INICIAR MISSÃO</button>
+        </div>
+    </div>
+
+    <div id="modal-lose" class="overlay">
+        <div class="card" style="border-color:#64748b">
+            <h1>🌑</h1>
+            <h2>A Sombra te Alcançou</h2>
+            <p style="margin:20px 0;">No caminho da sabedoria, cada recomeço é uma nova chance de brilhar.</p>
+            <button class="btn" style="background:#475569; box-shadow:0 6px 0 #1e293b" onclick="location.reload()">TENTAR NOVAMENTE</button>
+        </div>
+    </div>
+
+    <div id="modal-win" class="overlay">
+        <div class="card" style="border-color:var(--verde)">
+            <h1>✨</h1>
+            <h2>Jornada Concluída!</h2>
+            <p>Você dominou os ensinamentos do Diwali. Revise o que aprendeu:</p>
+            <div id="revisao-final"></div>
+            <button class="btn" style="background:var(--verde); box-shadow:0 6px 0 #065f46" onclick="window.location.href='../index.html'">VOLTAR AO MENU</button>
+        </div>
+    </div>
+
+    <div id="painel-pedagogico">
+        <div id="quest-box">
+            <strong style="color:var(--verde)">🎯 MISSÃO ATUAL:</strong><br>
+            <span id="quest-text">Inicie o jogo</span>
+        </div>
+        <h3 style="color:var(--ouro); margin-bottom:10px;">📜 Sabedoria Coletada</h3>
+        <div id="lista-conhecimento">
+            <p style="font-size:0.8rem; color:#94a3b8; text-align:center;">As luzes aparecerão aqui...</p>
+        </div>
+    </div>
+
+    <div class="game-wrapper">
+        <div id="game-board">
+            <div id="grid" class="grid"></div>
+            <div id="player">🪔</div>
+            <div id="enemy">👹</div>
+        </div>
+    </div>
+
+    <script>
+        const mapa = [
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,2,0,0,1,0,0,0,2,0,1],
+            [1,0,1,1,0,1,0,1,1,1,0,1],
+            [1,2,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,1,1,1,0,1,2,1],
+            [1,0,0,0,0,2,0,0,0,1,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        const ENSINAMENTOS = [
+            {v: "PAZ", e: "O Diwali celebra a paz interior e o fim dos conflitos.", q: "Busque a Luz da Verdade!"},
+            {v: "VERDADE", e: "A luz representa a verdade que dissipa a mentira.", q: "Encontre o Respeito mútuo!"},
+            {v: "RESPEITO", e: "Devemos respeitar todos os caminhos de fé e luz.", q: "Pratique a Caridade!"},
+            {v: "CARIDADE", e: "Dividir o que temos é o maior brilho humano.", q: "Alcance o Dharma Final!"},
+            {v: "DHARMA", e: "O Dharma é o caminho da justiça sagrada.", q: "Missão Cumprida!"}
+        ];
+
+        let score = 0, ativo = false;
+        const posP = {x:1, y:1}, posE = {x:10, y:5}, TILE = 42;
+
+        function iniciar() {
+            document.getElementById('modal-start').style.display = 'none';
+            document.getElementById('quest-text').innerText = "Encontre a primeira luz!";
+            const grid = document.getElementById('grid');
+            grid.style.gridTemplateColumns = `repeat(${mapa[0].length}, 40px)`;
+            
+            mapa.forEach((row, y) => row.forEach((val, x) => {
+                const d = document.createElement('div');
+                d.className = `cell ${val === 1 ? 'wall' : 'floor'}`;
+                d.id = `cel-${x}-${y}`;
+                if(val === 2) d.innerHTML = '<span class="vela">🕯️</span>';
+                grid.appendChild(d);
+            }));
+
+            ativo = true;
+            render();
+            IA();
+        }
+
+        function adicionarEnsinamento() {
+            const lista = document.getElementById('lista-conhecimento');
+            if(score === 0) lista.innerHTML = '';
+
+            const item = ENSINAMENTOS[score];
+            const div = document.createElement('div');
+            div.className = 'info-card';
+            div.innerHTML = `<strong>✨ ${item.v}</strong><br>${item.e}`;
+            lista.prepend(div); 
+
+            // Atualiza Quest
+            document.getElementById('quest-text').innerText = item.q;
+
+            score++;
+            if(score === 5) vitoria();
+        }
+
+        function vitoria() {
+            ativo = false;
+            const revisao = document.getElementById('revisao-final');
+            revisao.innerHTML = ENSINAMENTOS.map(i => `<p style="margin-bottom:8px"><b>${i.v}:</b> ${i.e}</p>`).join('');
+            document.getElementById('modal-win').style.display = 'flex';
+        }
+
+        function render() {
+            document.getElementById('player').style.left = (posP.x * TILE + 4) + 'px';
+            document.getElementById('player').style.top = (posP.y * TILE + 4) + 'px';
+            document.getElementById('enemy').style.left = (posE.x * TILE + 4) + 'px';
+            document.getElementById('enemy').style.top = (posE.y * TILE + 4) + 'px';
+
+            if(mapa[posP.y][posP.x] === 2) {
+                mapa[posP.y][posP.x] = 0;
+                document.getElementById(`cel-${posP.x}-${posP.y}`).innerHTML = '';
+                adicionarEnsinamento();
+            }
+            if(posP.x === posE.x && posP.y === posE.y) { ativo = false; document.getElementById('modal-lose').style.display = 'flex'; }
+        }
+
+        function IA() {
+            if(!ativo) return;
+            let dx = posP.x - posE.x, dy = posP.y - posE.y;
+            if(Math.abs(dx) > Math.abs(dy)) posE.x += dx > 0 ? 1 : -1;
+            else posE.y += dy > 0 ? 1 : -1;
+            render();
+            setTimeout(IA, 500 - (score * 40));
+        }
+
+        window.addEventListener('keydown', e => {
+            if(!ativo) return;
+            let nx = posP.x, ny = posP.y;
+            if(e.key === "ArrowUp") ny--; if(e.key === "ArrowDown") ny++;
+            if(e.key === "ArrowLeft") nx--; if(e.key === "ArrowRight") nx++;
+            if(mapa[ny][nx] !== 1) { posP.x = nx; posP.y = ny; render(); }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Desafio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="hud-card">
+            <b id="txt-tempo">⏳ 60s</b>
+            <div style="text-align:center">
+                <h2 id="titulo-jogo">EduPlay</h2>
+                <span id="txt-nivel" style="color:#ef4444; font-weight:900">NÍVEL 1</span>
+            </div>
+            <b id="txt-pontos">⭐ 0/5</b>
+        </header>
+
+        <div class="progress-container"><div id="barrinha" class="progress-bar"></div></div>
+
+        <section id="palco" class="game-stage">
+            <div id="tela-final" class="overlay"></div>
+        </section>
+
+        <div id="area-botoes" style="display:flex; gap:15px; margin-top:30px"></div>
+
+        <footer class="main-footer">
+            <div class="dev-info"><strong>Guilherme Arruda De Souza</strong></div>
+        </footer>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

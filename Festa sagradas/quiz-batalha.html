@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Quiz de Batalha Deluxe</title>
+    <style>
+        :root { --fundo: #020617; --rosa: #f43f5e; --ouro: #fbbf24; --azul: #38bdf8; --verde: #10b981; --parede: #1e293b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body { background: var(--fundo); color: white; display: flex; align-items: center; justify-content: center; min-height: 100vh; gap: 20px; padding: 20px; flex-wrap: wrap; overflow: hidden; }
+
+        /* PAINEL LATERAL ATUALIZADO */
+        #painel-luta { width: 300px; height: 600px; background: rgba(30, 41, 59, 0.4); border-radius: 24px; padding: 20px; border: 2px solid var(--parede); display: flex; flex-direction: column; backdrop-filter: blur(10px); }
+        #log-luta { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
+        #log-luta::-webkit-scrollbar { width: 4px; }
+        #log-luta::-webkit-scrollbar-thumb { background: var(--ouro); border-radius: 10px; }
+        
+        .log-entry { padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); animation: slideIn 0.3s ease; border-left: 4px solid var(--azul); font-size: 0.75rem; line-height: 1.3; }
+        .log-sucesso { border-left-color: var(--verde); background: rgba(16, 185, 129, 0.1); }
+        .log-erro { border-left-color: var(--rosa); background: rgba(244, 63, 94, 0.1); }
+
+        /* ARENA */
+        .arena { width: 600px; display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; }
+        .battle-view { width: 100%; height: 250px; background: linear-gradient(to bottom, #1e293b, #020617); border-radius: 30px; position: relative; display: flex; justify-content: space-around; align-items: center; border: 4px solid var(--parede); }
+        
+        /* CARD INTERATIVO */
+        #impact-card {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            background: white; color: #1e293b; padding: 25px; border-radius: 25px;
+            z-index: 200; text-align: center; width: 320px; box-shadow: 0 0 50px rgba(0,0,0,0.9);
+            border: 6px solid var(--ouro); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none; opacity: 0;
+        }
+        #impact-card.show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+        .char { font-size: 5rem; transition: 0.4s; position: relative; }
+        .hp-container { width: 140px; position: absolute; top: -40px; left: -15px; }
+        .hp-bar { width: 100%; height: 12px; background: #000; border-radius: 10px; border: 2px solid #334155; overflow: hidden; }
+        .hp-fill { height: 100%; background: var(--verde); transition: width 0.6s ease; width: 100%; }
+
+        /* QUIZ */
+        .quiz-container { background: white; color: #1e293b; padding: 30px; border-radius: 28px; width: 100%; z-index: 50; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-btn { background: #f8fafc; border: 2px solid #e2e8f0; padding: 18px; border-radius: 18px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.2s; }
+        .opt-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .opt-btn:not(:disabled):hover { background: var(--azul); color: white; transform: translateY(-3px); }
+
+        /* ANIMAÇÕES */
+        @keyframes attackP { 50% { transform: translateX(100px); } }
+        @keyframes attackE { 50% { transform: translateX(-100px); } }
+        .atacar-p { animation: attackP 0.6s ease; }
+        .atacar-e { animation: attackE 0.6s ease; }
+        .dano { animation: shake 0.5s; filter: brightness(2); }
+        @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* MODAL */
+        .overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.98); display: flex; align-items: center; justify-content: center; z-index: 1000; display: none; }
+        .modal { background: white; color: #1e293b; padding: 35px; border-radius: 40px; text-align: center; max-width: 550px; width: 95%; border: 8px solid var(--ouro); }
+        #relatorio-final { text-align: left; max-height: 280px; overflow-y: auto; margin: 20px 0; padding: 15px; background: #f1f5f9; border-radius: 20px; }
+        .rel-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div id="painel-luta">
+        <h3 style="color:var(--ouro); text-align:center; margin-bottom:15px; border-bottom: 1px solid #334155; padding-bottom: 10px;">📜 MEMÓRIAS DA ARENA</h3>
+        <div id="log-luta">
+            <div class="log-entry">Aguardando início do duelo...</div>
+        </div>
+    </div>
+
+    <div class="arena">
+        <div id="impact-card">
+            <h2 id="impact-title"></h2>
+            <p id="impact-text" style="margin-top:10px; font-weight: 500;"></p>
+        </div>
+
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+            <button onclick="window.location.href='../index.html'" style="color:white; background:rgba(255,255,255,0.1); border:none; padding: 8px 15px; border-radius: 12px; cursor:pointer;">⬅ Sair</button>
+            <span style="color:var(--ouro); font-weight: bold; letter-spacing: 2px;">DUELO SAGRADO</span>
+        </div>
+
+        <div class="battle-view">
+            <div class="char" id="player-char">🧙‍♂️
+                <div class="hp-container"><div class="hp-bar"><div id="hp-p" class="hp-fill"></div></div></div>
+            </div>
+            <div class="char" id="enemy-char">👹
+                <div class="hp-container"><div class="hp-bar"><div id="hp-e" class="hp-fill" style="background:var(--rosa)"></div></div></div>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <h3 id="pergunta" style="margin-bottom:25px; min-height: 50px;"></h3>
+            <div class="options" id="opcoes"></div>
+        </div>
+    </div>
+
+    <div id="modal-fim" class="overlay">
+        <div class="modal">
+            <h1 id="fim-icon" style="font-size: 4rem;">🏆</h1>
+            <h2 id="fim-titulo">Fim da Batalha</h2>
+            <div id="relatorio-final"></div>
+            <button onclick="window.location.href='../index.html'" style="background:var(--verde); color:white; border:none; padding:18px; border-radius:50px; width:100%; font-weight:bold; cursor:pointer;">VOLTAR AO INÍCIO</button>
+        </div>
+    </div>
+
+    <script>
+        const perguntas = [
+            { q: "Qual o livro sagrado do Islã?", o: ["Vedas", "Alcorão", "Bíblia", "Torá"], a: 1, info: "O Alcorão contém as revelações de Allah ao profeta Maomé." },
+            { q: "Quem é o Deus da remoção de obstáculos no Hinduísmo?", o: ["Vishnu", "Shiva", "Ganesha", "Brahma"], a: 2, info: "Ganesha é representado com cabeça de elefante e traz sabedoria." },
+            { q: "O que simboliza a Roda do Dharma no Budismo?", o: ["Uma arma", "O ciclo da vida e ensinamentos", "Um sol", "O tempo"], a: 1, info: "A roda representa a doutrina de Buda que leva à iluminação." },
+            { q: "Qual símbolo cristão representa a esperança e fé?", o: ["Cruz", "Estrela", "Lua", "Roda"], a: 0, info: "A cruz é o símbolo central do Cristianismo, lembrando Jesus." },
+            { q: "Qual o nome da doutrina de 'fazer o bem' no Hinduísmo?", o: ["Karma", "Yoga", "Guerra", "Medo"], a: 0, info: "O Karma ensina que nossas ações têm consequências futuras." }
+        ];
+
+        let indexAtual = 0, hpPlayer = 100, hpInimigo = 100, historico = [];
+
+        function carregarPergunta() {
+            // Verifica se o jogo deve acabar
+            if (indexAtual >= perguntas.length || hpPlayer <= 0 || hpInimigo <= 0) {
+                finalizarJogo();
+                return;
+            }
+
+            const p = perguntas[indexAtual];
+            document.getElementById('pergunta').innerText = p.q;
+            const container = document.getElementById('opcoes');
+            container.innerHTML = '';
+            
+            p.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = opt;
+                btn.onclick = () => verificar(i);
+                container.appendChild(btn);
+            });
+        }
+
+        function verificar(escolha) {
+            // Bloqueia todos os botões para evitar cliques múltiplos
+            const botoes = document.querySelectorAll('.opt-btn');
+            botoes.forEach(b => b.disabled = true);
+
+            const p = perguntas[indexAtual];
+            const log = document.getElementById('log-luta');
+            const card = document.getElementById('impact-card');
+            let acertou = (escolha === p.a);
+
+            // Registro no Histórico e no Painel Lateral (Memórias da Arena)
+            historico.push({ pergunta: p.q, acertou: acertou, escolhida: p.o[escolha], correta: p.o[p.a], explica: p.info });
+            
+            const logDiv = document.createElement('div');
+            logDiv.className = `log-entry ${acertou ? 'log-sucesso' : 'log-erro'}`;
+            logDiv.innerHTML = `<b>Pergunta ${indexAtual+1}:</b> ${acertou ? '✅ Acertou e atacou!' : '❌ Errou e sofreu dano!'}<br><small>${p.q}</small>`;
+            log.prepend(logDiv);
+
+            // Mostrar Card de Impacto
+            document.getElementById('impact-title').innerText = acertou ? "✨ SUCESSO!" : "🔥 DANO!";
+            document.getElementById('impact-title').style.color = acertou ? "var(--verde)" : "var(--rosa)";
+            document.getElementById('impact-text').innerText = acertou ? p.info : "A resposta correta era: " + p.o[p.a];
+            card.classList.add('show');
+
+            // Animações de Combate
+            if (acertou) {
+                hpInimigo -= 20;
+                animar('player-char', 'atacar-p');
+                animar('enemy-char', 'dano');
+            } else {
+                hpPlayer -= 20;
+                animar('enemy-char', 'atacar-e');
+                animar('player-char', 'dano');
+            }
+
+            // Atualiza Barras de Vida
+            document.getElementById('hp-p').style.width = Math.max(0, hpPlayer) + '%';
+            document.getElementById('hp-e').style.width = Math.max(0, hpInimigo) + '%';
+            
+            // Espera a animação e o card, depois vai para a próxima
+            setTimeout(() => {
+                card.classList.remove('show');
+                indexAtual++;
+                carregarPergunta(); // Aqui ele carrega a NOVA pergunta
+            }, 2500); 
+        }
+
+        function animar(id, classe) {
+            const el = document.getElementById(id);
+            el.classList.add(classe);
+            setTimeout(() => el.classList.remove(classe), 600);
+        }
+
+        function finalizarJogo() {
+            const container = document.getElementById('relatorio-final');
+            document.getElementById('fim-titulo').innerText = hpInimigo <= 0 ? "O Monstro foi Derrotado!" : "A Ignorância Venceu...";
+            document.getElementById('fim-icon').innerText = hpInimigo <= 0 ? "🏆" : "🌑";
+
+            container.innerHTML = historico.map(h => `
+                <div class="rel-item">
+                    <p><strong>${h.pergunta}</strong></p>
+                    <p style="color:${h.acertou ? '#059669' : '#dc2626'}">
+                        ${h.acertou ? '✅ Resposta Correta' : '❌ Você errou (' + h.escolhida + ')'}
+                    </p>
+                    <p style="font-size:0.8rem; margin-top:5px;">💡 ${h.explica}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-fim').style.display = 'flex';
+        }
+
+        carregarPergunta();
+    </script>
+</body>
+</html>

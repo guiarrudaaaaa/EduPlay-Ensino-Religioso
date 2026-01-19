@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Festas</title>
+    <style>
+        :root { --p: #ff4757; --s: #2f3542; --bg: #f1f2f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        body { background: var(--bg); display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .header { background: white; width: 100%; padding: 30px; text-align: center; border-bottom: 8px solid var(--p); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .btn-back { position: absolute; left: 20px; top: 35px; background: var(--p); color: white; padding: 10px 20px; border-radius: 15px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 0 #b33939; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; width: 90%; max-width: 1000px; margin-top: 50px; }
+        .card { background: white; border-radius: 35px; padding: 40px 20px; text-align: center; text-decoration: none; border: 4px solid #dfe4ea; transition: 0.3s; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-10px) scale(1.02); border-color: var(--p); box-shadow: 0 20px 40px rgba(255, 71, 87, 0.2); }
+        .card i { font-style: normal; font-size: 5rem; display: block; margin-bottom: 15px; }
+        .card h3 { color: var(--s); font-size: 1.4rem; }
+        .tag { position: absolute; top: 15px; right: 15px; background: #2ed573; color: white; padding: 5px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="index.html" class="btn-back">⬅ VOLTAR</a>
+        <h1 style="font-size: 2.5rem; color: var(--p);">Festas do Mundo</h1>
+    </header>
+    <div class="grid">
+        <a href="Festa sagradas/festa-diwali.html" class="card">
+            <span class="tag">LABIRINTO</span>
+            <i>🕯️</i>
+            <h3>O Labirinto de Diwali</h3>
+        </a>
+        <a href="Festa sagradas/memoria-simbolos.html" class="card">
+            <span class="tag">MEMÓRIA SIMBOLOS</span>
+            <i>🎁</i>
+            <h3>Memória das Luzes</h3>
+        </a>
+        <a href="Festa sagradas/quiz-batalha.html" class="card">
+            <span class="tag">BATALHA</span>
+            <i>🎨</i>
+            <h3>quiz bataha</h3>
+        </a>
+    </div>
+</body>
+</html>

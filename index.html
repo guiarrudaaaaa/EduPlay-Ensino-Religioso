@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay | Ensino Religioso</title>
+    <style>
+        /* TRAVA O SCROLL E AJUSTA O LAYOUT */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', sans-serif; }
+        
+        body { 
+            background: #f0f7ff; 
+            color: #4f46e5; 
+            height: 100vh; 
+            width: 100vw; 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        .main-container { 
+            width: 100%; 
+            max-width: 900px; 
+            height: 100vh; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+
+        /* CABEÇALHO */
+        .hero-section { text-align: center; }
+        .main-logo { font-size: 3.5rem; text-shadow: 4px 4px 0 white; color: #4f46e5; margin-bottom: 2px; }
+        .main-subtitle { font-weight: bold; color: #6366f1; font-size: 1.1rem; }
+
+        /* BARRA DE INSTRUÇÕES */
+        .instructions-bar { 
+            background: white; border-radius: 100px; padding: 10px 30px; 
+            display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1); border: 2px solid #eef2ff;
+        }
+        .inst-item { display: flex; align-items: center; gap: 8px; }
+        .inst-icon { font-size: 1.2rem; background: #f0f4ff; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .inst-text { font-size: 0.85rem; color: #4f46e5; }
+        .inst-arrow { color: #cbd5e1; font-weight: bold; }
+
+        /* GRADE DE CATEGORIAS */
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 12px; 
+            width: 100%;
+        }
+
+        /* CARD ATIVO (ALIMENTOS) */
+        .menu-card { 
+            background: white; border-radius: 25px; padding: 15px 10px; text-decoration: none;
+            color: inherit; text-align: center; border: 2px solid #e2e8f0;
+            box-shadow: 0 6px 0 #e2e8f0; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .menu-card:hover { transform: translateY(-3px); border-color: #6366f1; box-shadow: 0 9px 0 #dee4ff; }
+        .menu-card:active { transform: translateY(4px); box-shadow: none; }
+
+        /* CARDS EM DESENVOLVIMENTO (BLOQUEADOS) */
+        .menu-card.off {
+            background: #f8fafc;
+            opacity: 0.6;
+            filter: grayscale(0.8);
+            cursor: default;
+            pointer-events: none; /* Não clica */
+            border: 2px dashed #cbd5e1;
+            box-shadow: none;
+        }
+        .menu-card.off .card-name { color: #94a3b8; }
+
+        .card-emoji { font-size: 2.2rem; margin-bottom: 5px; }
+        .card-name { font-weight: bold; color: #4f46e5; font-size: 0.9rem; }
+
+        /* RODAPÉ DO DESENVOLVEDOR */
+        .dev-footer { width: 100%; display: flex; justify-content: center; padding-top: 10px; }
+        .dev-pill { 
+            background: white; padding: 10px 30px; border-radius: 100px; 
+            display: flex; align-items: center; gap: 12px; border: 2px solid #eef2ff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .dev-icon-bg { background: #4f46e5; color: white; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem; }
+        .dev-info { display: flex; flex-direction: column; }
+        .dev-label { font-size: 0.65rem; color: #94a3b8; font-weight: bold; }
+        .dev-name { font-weight: bold; color: #4f46e5; font-size: 0.9rem; }
+
+        @media (max-height: 600px) {
+            .main-logo { font-size: 2.5rem; }
+            .menu-grid { gap: 8px; }
+            .card-emoji { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header class="hero-section">
+            <h1 class="main-logo">EduPlay</h1>
+            <p class="main-subtitle">Aprender é uma grande aventura!</p>
+        </header>
+
+        <div class="instructions-bar">
+            <div class="inst-item">
+                <span class="inst-icon">🎨</span>
+                <span class="inst-text"><b>Escolha</b></span>
+            </div>
+            <div class="inst-arrow">➜</div>
+            <div class="inst-item">
+                <span class="inst-icon">🕹️</span>
+                <span class="inst-text"><b>Jogue</b></span>
+            </div>
+            <div class="inst-arrow">➜</div>
+            <div class="inst-item">
+                <span class="inst-icon">☀️</span>
+                <span class="inst-text"><b>Aprenda</b></span>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <a href="hub-alimentos.html" class="menu-card">
+                <span class="card-emoji">🍞</span>
+                <span class="card-name">Alimentos sagrados</span>
+            </a>
+
+<a href="hub-festas.html" class="menu-card">
+    <span class="card-emoji">🎉</span>
+    <span class="card-name">Festas Sagradas</span>
+</a>
+
+<a href="hub-divindades.html" class="menu-card">
+    <span class="card-emoji">❤️</span>
+    <span class="card-name">Divindades</span>
+</a>
+            <div class="menu-card off">
+                <span class="card-emoji">🧹</span>
+                <span class="card-name">Espaço</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">🔯</span>
+                <span class="card-name">Símbolos</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">🌍</span>
+                <span class="card-name">Mitos</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">📦</span>
+                <span class="card-name">Caridade</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">🗣</span>
+                <span class="card-name">Sons</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">⛪</span>
+                <span class="card-name">Lugares</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">🕯️</span>
+                <span class="card-name">Ritos</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">📖</span>
+                <span class="card-name">Textos</span>
+            </div>
+            <div class="menu-card off">
+                <span class="card-emoji">👕</span>
+                <span class="card-name">Cultura</span>
+            </div>
+        </div>
+
+        <footer class="dev-footer">
+            <div class="dev-pill">
+                <div class="dev-icon-bg">👤</div>
+                <div class="dev-info">
+                    <span class="dev-label">Criado por:</span>
+                    <span class="dev-name">Guilherme Arruda De Souza</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
